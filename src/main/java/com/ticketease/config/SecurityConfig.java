@@ -15,7 +15,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable()) // Disable CSRF for API testing (enable in production)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/health", "/api/hello").permitAll() // Allow public access to test endpoints
+                .requestMatchers("/api/health", "/api/hello", "/api/tickets/**").permitAll() // Allow public access for testing
                 .anyRequest().authenticated() // All other endpoints require authentication
             );
         

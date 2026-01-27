@@ -1,5 +1,6 @@
 package com.ticketease.model;
 
+import com.ticketease.model.enums.TicketPriority;
 import com.ticketease.model.enums.TicketStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,6 +38,10 @@ public class Ticket {
     @Column(nullable = false)
     @Builder.Default
     private TicketStatus status = TicketStatus.OPEN;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TicketPriority priority;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_to_user_id")
