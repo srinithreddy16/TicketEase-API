@@ -4,8 +4,11 @@ import com.ticketease.dto.TicketCreateRequest;
 import com.ticketease.dto.TicketResponse;
 import com.ticketease.dto.TicketUpdateRequest;
 import com.ticketease.exception.TicketNotFoundException;
+import com.ticketease.exception.UserNotFoundException;
 import com.ticketease.model.Ticket;
+import com.ticketease.model.User;
 import com.ticketease.repository.TicketRepository;
+import com.ticketease.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +20,11 @@ import java.util.stream.Collectors;
 public class TicketService {
 
     private final TicketRepository ticketRepository;
+    private final UserRepository userRepository;
 
-    public TicketService(TicketRepository ticketRepository) {
+    public TicketService(TicketRepository ticketRepository, UserRepository userRepository) {
         this.ticketRepository = ticketRepository;
+        this.userRepository = userRepository;
     }
 
     public TicketResponse createTicket(TicketCreateRequest request) {
@@ -73,6 +78,16 @@ public class TicketService {
             throw new TicketNotFoundException(id);
         }
         ticketRepository.deleteById(id);
+    }
+
+    public TicketResponse assignTicket(Long ticketId, Long userId) {
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new TicketNotFoundException(ticketId));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId));
+        ticket.setAssignedTo(user);
+        Ticket updated = ticketRepository.save(ticket);
+        return mapToResponse(updated);
     }
 
     private TicketResponse mapToResponse(Ticket ticket) {

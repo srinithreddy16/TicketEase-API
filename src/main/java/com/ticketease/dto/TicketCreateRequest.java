@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TicketCreateRequest {
 
-    @NotBlank(message = "Title is required")
+    @NotBlank(message = "Title is required") // The message is what we return when validation fails (e.g. in error responses).
     @Size(min = 5, max = 100, message = "Title must be between 5 and 100 characters")
     private String title;
 
