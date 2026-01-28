@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@ControllerAdvice
+@ControllerAdvice // marks the class as a global advisor for controllers.
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(TicketNotFoundException.class)
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UsernameAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    @ResponseBody
+    @ResponseBody // serializes to JSON and sent as the response body to UI
     public Map<String, Object> handleUsernameAlreadyExistsException(UsernameAlreadyExistsException ex) {
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("timestamp", LocalDateTime.now());

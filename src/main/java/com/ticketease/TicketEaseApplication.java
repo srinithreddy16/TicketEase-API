@@ -3,6 +3,7 @@ package com.ticketease;
 import com.ticketease.model.Ticket;
 import com.ticketease.model.User;
 import com.ticketease.model.enums.Role;
+import com.ticketease.model.enums.TicketPriority;
 import com.ticketease.repository.TicketRepository;
 import com.ticketease.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -46,6 +47,7 @@ public class TicketEaseApplication {
                 Ticket testTicket = Ticket.builder()
                         .title("Test Ticket")
                         .description("This is a test ticket created on application startup")
+                        .priority(TicketPriority.MEDIUM)
                         .assignedTo(admin)
                         .build();
                 ticketRepository.save(testTicket);
