@@ -12,8 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@EnableWebSecurity
-@EnableMethodSecurity
+@EnableWebSecurity  //saying spring "dont go to default filters in filterchain"
+@EnableMethodSecurity // It allows you to protect individual methods using annotations like: @PreAuthorize@PostAuthorize
 public class SecurityConfig {
 
     @Bean
@@ -22,18 +22,27 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {  // HttpSecurity is an object provided by Spring Security
         http
-            .csrf(csrf -> csrf.disable()) // REST API with Basic auth; CSRF not needed
-            .httpBasic(Customizer.withDefaults()) // Validate username/password via UserDetailsService
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll() // Auth endpoints public
+            .csrf(csrf -> csrf.disable()) // REST API with Basic auth; CSRF not needed for stateless REST APIs. work without CSRF tokens.
+            .httpBasic(Customizer.withDefaults()) // Validate username/password via UserDetailsService (Pop up of the login) or for postman, default one. // auth -> auth is a lambda
+            .authorizeHttpRequests(auth -> auth  //defines who can access which URL
+                .requestMatchers("/api/auth/**").permitAll() // Auth endpoints public (api/auth/register) any one can access
                 .requestMatchers("/api/health", "/api/hello").permitAll() // Health checks public
-                .requestMatchers(HttpMethod.PUT, "/api/tickets/*/assign").hasRole("ADMIN") // Only ADMIN assigns
+                .requestMatchers(HttpMethod.PUT, "/api/tickets/*/assign").hasRole("ADMIN") // Only ADMIN assigns. Only ADMIN can update tickets with his login credentials
                 .requestMatchers("/api/tickets", "/api/tickets/**").authenticated() // Create/view etc. require login
-                .anyRequest().authenticated()
+                .anyRequest().authenticated()  // If a request didn’t match any rule above → require login
             );
 
-        return http.build();
+        return http.build();  //Converts configuration into a SecurityFilterChain .Spring Security uses it at runtime
     }
 }
+
+//A @Configuration class with a @Bean method that takes HttpSecurity, configures it with .csrf(), .httpBasic(), .authorizeHttpRequests(), and returns http.build().
+// Any req before it hits the controller it gets authorized with the above configurations
+/*
+AuthenticationManager (default one used with httpBasic()) is asked to
+authenticate this “username + password” token.
+The manager uses DaoAuthenticationProvider, which needs a UserDetailsService.
+Spring injects your CustomUserDetailsService (the only UserDetailsService bean)
+*/

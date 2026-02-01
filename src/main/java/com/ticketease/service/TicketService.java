@@ -3,10 +3,13 @@ package com.ticketease.service;
 import com.ticketease.dto.TicketCreateRequest;
 import com.ticketease.dto.TicketResponse;
 import com.ticketease.dto.TicketUpdateRequest;
+import com.ticketease.exception.InvalidStatusTransitionException;
+import com.ticketease.exception.TicketNotAssignableException;
 import com.ticketease.exception.TicketNotFoundException;
 import com.ticketease.exception.UserNotFoundException;
 import com.ticketease.model.Ticket;
 import com.ticketease.model.User;
+import com.ticketease.model.enums.TicketStatus;
 import com.ticketease.repository.TicketRepository;
 import com.ticketease.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,7 +69,7 @@ public class TicketService {
             ticket.setDescription(request.getDescription());
         }
         if (request.getStatus() != null) {
-            ticket.setStatus(request.getStatus());
+            updateTicketStatus(ticket, request.getStatus());
         }
         if (request.getPriority() != null) {
             ticket.setPriority(request.getPriority());
@@ -86,6 +89,9 @@ public class TicketService {
     public TicketResponse assignTicket(Long ticketId, Long userId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new TicketNotFoundException(ticketId));
+        if (!ticket.getStatus().isAssignable()) {
+            throw new TicketNotAssignableException(ticketId, ticket.getStatus());
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
         ticket.setAssignedTo(user);
@@ -93,7 +99,19 @@ public class TicketService {
         return mapToResponse(updated);
     }
 
+    /**
+     * Validates and applies a status transition. Throws InvalidStatusTransitionException if the transition is not allowed.
+     */
+    private void updateTicketStatus(Ticket ticket, TicketStatus newStatus) {
+        TicketStatus current = ticket.getStatus();
+        if (!current.canTransitionTo(newStatus)) {
+            throw new InvalidStatusTransitionException(current, newStatus);
+        }
+        ticket.setStatus(newStatus);
+    }
+
     private TicketResponse mapToResponse(Ticket ticket) {
+        User assignedTo = ticket.getAssignedTo();
         return TicketResponse.builder()
                 .id(ticket.getId())
                 .title(ticket.getTitle())
@@ -101,6 +119,8 @@ public class TicketService {
                 .status(ticket.getStatus())
                 .priority(ticket.getPriority())
                 .createdAt(ticket.getCreatedAt())
+                .assignedToUserId(assignedTo != null ? assignedTo.getId() : null)
+                .assignedToUsername(assignedTo != null ? assignedTo.getUsername() : null)
                 .build();
     }
 }

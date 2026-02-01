@@ -21,4 +21,6 @@ public class TicketResponse {
     private TicketStatus status;
     private TicketPriority priority;
     private LocalDateTime createdAt;
+    private Long assignedToUserId;
+    private String assignedToUsername;
 }

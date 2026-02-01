@@ -22,7 +22,7 @@ import lombok.Setter;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // We use @GeneratedValue to automatically generate unique primary key values
     private Long id;
 
     @Column(nullable = false, unique = true)

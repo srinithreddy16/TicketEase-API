@@ -1,0 +1,54 @@
+{
+  "users": [
+    {
+      "username": "jane",
+      "password": "user123",
+      "role": "USER"
+    },
+    {
+      "username": "bob",
+      "password": "bob456",
+      "role": "ADMIN"
+    },
+    {
+      "username": "alice",
+      "password": "alice789",
+      "role": "USER"
+    },
+    {
+      "username": "manager",
+      "password": "manager123",
+      "role": "ADMIN"
+    }
+  ],
+  "tickets": [
+    {
+      "title": "Fix login bug with special characters",
+      "description": "Users cannot login when password contains symbols like @ or #.",
+      "priority": "HIGH"
+    },
+    {
+      "title": "Add email notification for new tickets",
+      "description": "When a new ticket is created, assignee should receive an email notification.",
+      "priority": "MEDIUM"
+    },
+    {
+      "title": "Dashboard loading slowly on mobile",
+      "description": "Dashboard takes more than 5 seconds to load on mobile devices. Needs performance optimization.",
+      "priority": "HIGH"
+    },
+    {
+      "title": "Update user profile page layout",
+      "description": "Redesign the profile page to match the new style guide and improve accessibility.",
+      "priority": "LOW"
+    },
+    {
+      "title": "API returns 500 when description is empty",
+      "description": "POST /api/tickets with empty description causes server error instead of validation message.",
+      "priority": "HIGH"
+    }
+  ],
+  "assign_ticket": {
+    "userId": 2
+  }
+}

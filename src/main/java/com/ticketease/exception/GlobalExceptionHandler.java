@@ -55,6 +55,34 @@ public class GlobalExceptionHandler {
         return errorResponse;
     }
 
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public Map<String, Object> handleInvalidStatusTransitionException(InvalidStatusTransitionException ex) {
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("timestamp", LocalDateTime.now());
+        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
+        errorResponse.put("error", "Invalid Status Transition");
+        errorResponse.put("message", ex.getMessage());
+        errorResponse.put("fromStatus", ex.getFromStatus().name());
+        errorResponse.put("toStatus", ex.getToStatus().name());
+        return errorResponse;
+    }
+
+    @ExceptionHandler(TicketNotAssignableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public Map<String, Object> handleTicketNotAssignableException(TicketNotAssignableException ex) {
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("timestamp", LocalDateTime.now());
+        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
+        errorResponse.put("error", "Ticket Not Assignable");
+        errorResponse.put("message", ex.getMessage());
+        errorResponse.put("ticketId", ex.getTicketId());
+        errorResponse.put("ticketStatus", ex.getStatus().name());
+        return errorResponse;
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody

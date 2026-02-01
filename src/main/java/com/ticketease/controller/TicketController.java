@@ -30,7 +30,7 @@ public class TicketController {
     }
 
     @PostMapping
-    @PreAuthorize("isAuthenticated()") //Allow authenticated users to access a method or API.
+    @PreAuthorize("isAuthenticated()") //Allow authenticated users and admins to access a method or API.
     public ResponseEntity<TicketResponse> createTicket(@Valid @RequestBody TicketCreateRequest request) {
         TicketResponse response = ticketService.createTicket(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

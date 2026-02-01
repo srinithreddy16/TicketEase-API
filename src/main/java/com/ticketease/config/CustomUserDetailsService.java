@@ -2,6 +2,7 @@ package com.ticketease.config;
 
 import com.ticketease.model.User;
 import com.ticketease.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,25 +32,40 @@ import java.util.List;
  *       in the security context for the request.</li>
  *   <li>Access control (e.g. {@code hasRole("ADMIN")}) checks those authorities.</li>
  * </ol>
+ * CustomUserDetailsService is the class that tells Spring Security
+ * “how to find a user and what they’re allowed to do” when someone(ADMIN or USER) logs in.
  */
 @Service
-public class CustomUserDetailsService implements UserDetailsService {
+public class CustomUserDetailsService implements UserDetailsService {  // UserDetailsService is an interface
 
+    @Autowired
     private final UserRepository userRepository;
 
     public CustomUserDetailsService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
-    @Override
+    @Override //UserDetailsService is a Spring Security interface with one method: UserDetails loadUserByUsername(String username) CustomUserDetailsService implements it.
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.findByUsername(username) //userRepository because it can talk to DB.
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
         String authority = "ROLE_" + user.getRole().name();
-        return org.springframework.security.core.userdetails.User.builder()
+        return org.springframework.security.core.userdetails.User.builder() //this is for identifying the registered user creating obj for authentication & authorization.
                 .username(user.getUsername())
                 .password(user.getPassword())
-                .authorities(List.of(new SimpleGrantedAuthority(authority)))
+                .authorities(List.of(new SimpleGrantedAuthority(authority))) //It tells Spring Security what permissions / role this user has.
                 .build();
     }
 }
+
+//Login request
+//     ↓
+//Spring Security
+//      ↓
+//loadUserByUsername()
+//     ↓
+//User entity from DB
+//  ↓
+// Convert to Security User
+//     ↓
+//Check password + role
