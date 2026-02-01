@@ -3,9 +3,10 @@ package com.ticketease.service;
 import com.ticketease.dto.TicketCreateRequest;
 import com.ticketease.dto.TicketResponse;
 import com.ticketease.dto.TicketUpdateRequest;
-import com.ticketease.exception.InvalidStatusTransitionException;
+import com.ticketease.exception.InvalidTicketStatusException;
+import com.ticketease.exception.ResourceNotFoundException;
 import com.ticketease.exception.TicketNotAssignableException;
-import com.ticketease.exception.TicketNotFoundException;
+import com.ticketease.exception.UnauthorizedActionException;
 import com.ticketease.exception.UserNotFoundException;
 import com.ticketease.model.Ticket;
 import com.ticketease.model.User;
@@ -13,6 +14,8 @@ import com.ticketease.model.enums.TicketStatus;
 import com.ticketease.repository.TicketRepository;
 import com.ticketease.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,13 +57,14 @@ public class TicketService {
     @Transactional(readOnly = true)
     public TicketResponse getTicketById(Long id) {
         Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new TicketNotFoundException(id));
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with id: " + id));
         return mapToResponse(ticket);
     }
 
     public TicketResponse updateTicket(Long id, TicketUpdateRequest request) {
+        ensureAdmin();
         Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new TicketNotFoundException(id));
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with id: " + id));
 
         if (request.getTitle() != null) {
             ticket.setTitle(request.getTitle());
@@ -81,14 +85,15 @@ public class TicketService {
 
     public void deleteTicket(Long id) {
         if (!ticketRepository.existsById(id)) {
-            throw new TicketNotFoundException(id);
+            throw new ResourceNotFoundException("Ticket not found with id: " + id);
         }
         ticketRepository.deleteById(id);
     }
 
     public TicketResponse assignTicket(Long ticketId, Long userId) {
+        ensureAdmin();
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new TicketNotFoundException(ticketId));
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with id: " + ticketId));
         if (!ticket.getStatus().isAssignable()) {
             throw new TicketNotAssignableException(ticketId, ticket.getStatus());
         }
@@ -100,14 +105,22 @@ public class TicketService {
     }
 
     /**
-     * Validates and applies a status transition. Throws InvalidStatusTransitionException if the transition is not allowed.
+     * Validates and applies a status transition. Throws InvalidTicketStatusException if the transition is not allowed.
      */
     private void updateTicketStatus(Ticket ticket, TicketStatus newStatus) {
         TicketStatus current = ticket.getStatus();
         if (!current.canTransitionTo(newStatus)) {
-            throw new InvalidStatusTransitionException(current, newStatus);
+            throw new InvalidTicketStatusException("Invalid status transition from " + current + " to " + newStatus);
         }
         ticket.setStatus(newStatus);
+    }
+
+    private void ensureAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities().stream()
+                .noneMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
+            throw new UnauthorizedActionException("This action requires ADMIN role");
+        }
     }
 
     private TicketResponse mapToResponse(Ticket ticket) {

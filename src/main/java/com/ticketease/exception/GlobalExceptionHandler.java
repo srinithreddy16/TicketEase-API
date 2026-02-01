@@ -1,5 +1,6 @@
 package com.ticketease.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,98 +14,106 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@ControllerAdvice // marks the class as a global advisor for controllers.
+@ControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(TicketNotFoundException.class)
+    private static String path(HttpServletRequest request) {
+        return request != null ? request.getRequestURI() : null;
+    }
+
+    private static Map<String, Object> errorResponse(HttpStatus status, String error, String message, String path) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("timestamp", LocalDateTime.now());
+        map.put("status", status.value());
+        map.put("error", error);
+        map.put("message", message);
+        map.put("path", path);
+        return map;
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ResponseBody
-    public Map<String, Object> handleTicketNotFoundException(TicketNotFoundException ex) {
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.NOT_FOUND.value());
-        errorResponse.put("error", "Ticket Not Found");
-        errorResponse.put("message", ex.getMessage());
-        
-        return errorResponse;
+    public Map<String, Object> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), path(request));
     }
 
-    @ExceptionHandler(UserNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ResponseBody
-    public Map<String, Object> handleUserNotFoundException(UserNotFoundException ex) {
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.NOT_FOUND.value());
-        errorResponse.put("error", "User Not Found");
-        errorResponse.put("message", ex.getMessage());
-        
-        return errorResponse;
-    }
-
-    @ExceptionHandler(UsernameAlreadyExistsException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    @ResponseBody // serializes to JSON and sent as the response body to UI
-    public Map<String, Object> handleUsernameAlreadyExistsException(UsernameAlreadyExistsException ex) {
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.CONFLICT.value());
-        errorResponse.put("error", "Conflict");
-        errorResponse.put("message", ex.getMessage());
-        
-        return errorResponse;
-    }
-
-    @ExceptionHandler(InvalidStatusTransitionException.class)
+    @ExceptionHandler(InvalidTicketStatusException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public Map<String, Object> handleInvalidStatusTransitionException(InvalidStatusTransitionException ex) {
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
-        errorResponse.put("error", "Invalid Status Transition");
-        errorResponse.put("message", ex.getMessage());
-        errorResponse.put("fromStatus", ex.getFromStatus().name());
-        errorResponse.put("toStatus", ex.getToStatus().name());
-        return errorResponse;
+    public Map<String, Object> handleInvalidTicketStatusException(InvalidTicketStatusException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.BAD_REQUEST, "Invalid Ticket Status", ex.getMessage(), path(request));
     }
 
-    @ExceptionHandler(TicketNotAssignableException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(UnauthorizedActionException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     @ResponseBody
-    public Map<String, Object> handleTicketNotAssignableException(TicketNotAssignableException ex) {
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
-        errorResponse.put("error", "Ticket Not Assignable");
-        errorResponse.put("message", ex.getMessage());
-        errorResponse.put("ticketId", ex.getTicketId());
-        errorResponse.put("ticketStatus", ex.getStatus().name());
-        return errorResponse;
+    public Map<String, Object> handleUnauthorizedActionException(UnauthorizedActionException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), path(request));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public Map<String, Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
+    public Map<String, Object> handleValidationExceptions(MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> fieldErrors = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .collect(Collectors.toMap(
                         FieldError::getField,
-                        fieldError -> fieldError.getDefaultMessage() != null 
-                                ? fieldError.getDefaultMessage() 
+                        fieldError -> fieldError.getDefaultMessage() != null
+                                ? fieldError.getDefaultMessage()
                                 : "Validation failed for this field",
                         (existing, replacement) -> existing
                 ));
+        Map<String, Object> response = errorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Validation Failed",
+                "One or more validation errors occurred",
+                path(request)
+        );
+        response.put("errors", fieldErrors);
+        return response;
+    }
 
-        Map<String, Object> errorResponse = new HashMap<>();
-        errorResponse.put("timestamp", LocalDateTime.now());
-        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
-        errorResponse.put("error", "Validation Failed");
-        errorResponse.put("message", "One or more validation errors occurred");
-        errorResponse.put("errors", fieldErrors);
-        
-        return errorResponse;
+    @ExceptionHandler(TicketNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseBody
+    public Map<String, Object> handleTicketNotFoundException(TicketNotFoundException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.NOT_FOUND, "Ticket Not Found", ex.getMessage(), path(request));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseBody
+    public Map<String, Object> handleUserNotFoundException(UserNotFoundException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.NOT_FOUND, "User Not Found", ex.getMessage(), path(request));
+    }
+
+    @ExceptionHandler(UsernameAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseBody
+    public Map<String, Object> handleUsernameAlreadyExistsException(UsernameAlreadyExistsException ex, HttpServletRequest request) {
+        return errorResponse(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), path(request));
+    }
+
+    @ExceptionHandler(InvalidStatusTransitionException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public Map<String, Object> handleInvalidStatusTransitionException(InvalidStatusTransitionException ex, HttpServletRequest request) {
+        Map<String, Object> response = errorResponse(HttpStatus.BAD_REQUEST, "Invalid Status Transition", ex.getMessage(), path(request));
+        response.put("fromStatus", ex.getFromStatus().name());
+        response.put("toStatus", ex.getToStatus().name());
+        return response;
+    }
+
+    @ExceptionHandler(TicketNotAssignableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public Map<String, Object> handleTicketNotAssignableException(TicketNotAssignableException ex, HttpServletRequest request) {
+        Map<String, Object> response = errorResponse(HttpStatus.BAD_REQUEST, "Ticket Not Assignable", ex.getMessage(), path(request));
+        response.put("ticketId", ex.getTicketId());
+        response.put("ticketStatus", ex.getStatus().name());
+        return response;
     }
 }
