@@ -248,14 +248,13 @@ curl http://localhost:8080/api/tickets/999
 ### Issue: Database Connection Error
 **Solution:** 
 - Ensure PostgreSQL is running
-- Check database credentials in `application.yml`
+- Check database credentials in `application.properties`
 - Verify database exists: `CREATE DATABASE ticketease;`
 
 ### Issue: Port 8080 Already in Use
-**Solution:** Change port in `application.yml`:
-```yaml
-server:
-  port: 8081
+**Solution:** Change port in `application.properties`:
+```properties
+server.port=8081
 ```
 
 ### Issue: Validation Not Working

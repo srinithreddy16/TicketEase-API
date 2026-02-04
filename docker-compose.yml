@@ -1,5 +1,5 @@
-# Database and app credentials are read from environment variables.
-# Copy .env.example to .env and set your values. Do not commit .env.
+# Database and app credentials come from environment variables.
+# Copy .env.example to .env, set your values, and do not commit .env.
 
 services:
   postgres:
@@ -23,9 +23,9 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DATABASE_USERNAME: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:

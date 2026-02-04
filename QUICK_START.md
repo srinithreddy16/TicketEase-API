@@ -82,8 +82,7 @@ java -jar target/ticketease-0.0.1-SNAPSHOT.jar
 ⚠️ **Database Configuration:**
 - Before running, make sure PostgreSQL is installed and running
 - Update database credentials in:
-  - `src/main/resources/application.properties` OR
-  - `src/main/resources/application.yml`
+  - `src/main/resources/application.properties`
 - Default settings expect:
   - Database: `ticketease`
   - Username: `postgres`

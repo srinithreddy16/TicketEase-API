@@ -14,3 +14,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Environment variables (secrets)
+.env
+
+# Allow example env file
+!.env.example
+

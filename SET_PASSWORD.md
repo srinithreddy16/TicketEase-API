@@ -25,8 +25,7 @@
    \q
    ```
 
-5. **Update the config files** with your new password:
-   - `src/main/resources/application.yml`
+5. **Update the config file** with your new password:
    - `src/main/resources/application.properties`
 
 ## Alternative: Using pgAdmin
@@ -40,6 +39,5 @@
 
 ## After Setting Password
 
-Update these files with your password:
-- `application.yml` - line 8: `password: yourpassword123`
+Update the config file with your password:
 - `application.properties` - line 9: `spring.datasource.password=yourpassword123`
